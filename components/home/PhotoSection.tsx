@@ -1,7 +1,7 @@
 // components/home/PhotoSection.tsx
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import Image from 'next/image';
 import RevealOnView from '@/components/RevealOnView';
 
@@ -13,6 +13,8 @@ interface PhotoSectionProps {
 
 export default function PhotoSection({ title, description, imageUrls = [] }: PhotoSectionProps) {
   const [currentSlide, setCurrentSlide] = useState(0);
+  const sectionRef = useRef<HTMLElement>(null);
+  const backgroundRef = useRef<HTMLDivElement>(null);
 
   // Auto-play interval
   useEffect(() => {
@@ -32,12 +34,45 @@ export default function PhotoSection({ title, description, imageUrls = [] }: Pho
       ? [imageUrls] 
       : ['/placeholder-hero.jpg']);
 
+  // Parallax scrolling effect
+  useEffect(() => {
+    const section = sectionRef.current;
+    const background = backgroundRef.current;
+    if (!section || !background) return;
+
+    let frameId = 0;
+
+    const updateParallax = () => {
+      frameId = 0;
+      const rect = section.getBoundingClientRect();
+      if (rect.bottom < 0 || rect.top > window.innerHeight) return;
+
+      const offset = Math.max(-70, Math.min(70, (window.innerHeight - rect.top) * 0.08 - 40));
+      background.style.transform = `translate3d(0, ${offset}px, 0) scale(1.08)`;
+    };
+
+    const handleScroll = () => {
+      if (!frameId) frameId = window.requestAnimationFrame(updateParallax);
+    };
+
+    updateParallax();
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    window.addEventListener('resize', handleScroll);
+
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+      window.removeEventListener('resize', handleScroll);
+      if (frameId) window.cancelAnimationFrame(frameId);
+    };
+  }, []);
+
   return (
-    <section className="relative h-[50vh] md:h-[60vh] flex items-center justify-center text-white overflow-hidden py-20">
+    <section ref={sectionRef} className="relative h-[50vh] md:h-[60vh] flex items-center justify-center text-white overflow-hidden py-20">
     
       {/* Parallax Background Layer */}
         <div 
-            className="absolute inset-0 w-full h-full"
+            ref={backgroundRef}
+            className="absolute inset-0 w-full h-full will-change-transform"
         >
             {/* Background Carousel Images */}
             {displayImages.map((url, index) => (

@@ -21,6 +21,7 @@ export default function HeroSection({ heroTitle, heroImageUrls }: HeroProps) {
   const [currentSlide, setCurrentSlide] = useState(0);
   const [titleAnimationKey, setTitleAnimationKey] = useState(0);
   const heroRef = useRef<HTMLElement>(null);
+  const heroBackgroundRef = useRef<HTMLDivElement>(null);
 
   // Auto-play interval
   useEffect(() => {
@@ -51,6 +52,38 @@ export default function HeroSection({ heroTitle, heroImageUrls }: HeroProps) {
     return () => observer.disconnect();
   }, []);
 
+  // Update the hero background position from scroll position using requestAnimationFrame for a smooth parallax effect
+  useEffect(() => {
+    const hero = heroRef.current;
+    const background = heroBackgroundRef.current;
+    if (!hero || !background) return;
+
+    let frameId = 0;
+
+    const updateParallax = () => {
+      frameId = 0;
+      const rect = hero.getBoundingClientRect();
+      if (rect.bottom < 0 || rect.top > window.innerHeight) return;
+
+      const offset = Math.max(-180, Math.min(180, rect.top * -0.32));
+      background.style.transform = `translate3d(0, ${offset}px, 0) scale(1.16)`;
+    };
+
+    const handleScroll = () => {
+      if (!frameId) frameId = window.requestAnimationFrame(updateParallax);
+    };
+
+    updateParallax();
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    window.addEventListener('resize', handleScroll);
+
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+      window.removeEventListener('resize', handleScroll);
+      if (frameId) window.cancelAnimationFrame(frameId);
+    };
+  }, []);
+
   // Fallback in case no images exist
   const displayImages = Array.isArray(heroImageUrls) 
   ? heroImageUrls 
@@ -62,6 +95,7 @@ export default function HeroSection({ heroTitle, heroImageUrls }: HeroProps) {
     <section ref={heroRef} className="relative h-[60vh] md:h-[87vh] flex items-center justify-center text-white overflow-hidden">
       
       {/* Background Carousel Images */}
+      <div ref={heroBackgroundRef} className="absolute inset-0 will-change-transform">
       {displayImages.map((url, index) => (
         <div 
           key={url + index}
@@ -78,6 +112,7 @@ export default function HeroSection({ heroTitle, heroImageUrls }: HeroProps) {
           />
         </div>
       ))}
+      </div>
 
       {/* Dark Overlay for better text visibility */}
       <div className="absolute inset-0 bg-black opacity-50 z-10"></div>
