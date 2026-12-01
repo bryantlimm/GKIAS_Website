@@ -5,6 +5,8 @@ import Link from 'next/link';
 import Image from 'next/image';
 import React, { useState, useEffect } from 'react';
 
+const liveUrl = 'https://www.youtube.com/@gkibungurbakaljemaatalamsu6315/streams';
+
 const navLinks = [
   { name: 'Home', href: '/' },
   { name: 'About Us', href: '/about-us' },
@@ -56,6 +58,17 @@ export default function Navbar() {
                 {link.name}
               </Link>
             ))}
+            
+            {/* Online Service Button */}
+            <a
+              href={liveUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="ml-2 mr-2 inline-flex items-center gap-2 rounded-full bg-white py-2 pl-3 pr-3 text-sm font-medium shadow-sm transition duration-150 hover:bg-blue-50"
+            >
+              Online Service ▶
+            </a>
+
             {/* Admin Sign In Button */}
             {/* <Link
               href="/admin/login"
@@ -111,14 +124,25 @@ export default function Navbar() {
                 {link.name}
               </Link>
             ))}
+
+            <a
+              href={liveUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => setIsOpen(false)}
+              className="ml-3 mt-2 inline-flex items-center gap-2 rounded-full bg-white py-2 pl-3 pr-3 text-base font-medium text-gray-900"
+            >
+              Online Service ▶
+            </a>
+
             {/* Admin Sign In for Mobile */}
-            <Link
+            {/* <Link
               href="/admin/login"
               onClick={() => setIsOpen(false)}
               className="bg-blue-600 text-white hover:bg-blue-500 block w-full text-center px-3 py-2 mt-2 rounded-md text-base font-medium"
             >
               Admin Sign In
-            </Link>
+            </Link> */}
           </div>
         </div>
       )}

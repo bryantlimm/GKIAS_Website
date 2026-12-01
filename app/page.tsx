@@ -68,11 +68,11 @@ export default async function Home() {
 
       {/* <RetreatBanner /> */}
 
-      <VideoSection 
+      {/* <VideoSection 
         title={videoData.title}
         description={videoData.description}
         youtubeUrl={videoData.youtubeUrl}
-      />
+      /> */}
 
       <NewsSection latestNews={latestNews} />
       
