@@ -29,10 +29,12 @@ export default function Navbar() {
 
   return (
     // Set fixed position and transparent background, turns solid blue on scroll
-    <nav className={`fixed w-full h-20 z-50 transition-colors duration-300 ${
-      isScrolled ? 'bg-blue-900/80' : 'bg-transparent'
+    <nav className={`fixed top-4 left-1/2 -translate-x-1/2 z-50 h-16 w-[calc(100%-2rem)] max-w-7xl rounded-4xl transition-all duration-300 ${
+      isScrolled
+        ? 'bg-blue-900/90 shadow-xl backdrop-blur-lg'
+        : 'bg-blue-900/45 shadow-lg backdrop-blur-md'
     }`}>
-      <div className="max-w-8xl mx-auto px-4 sm:px-6 lg:px-8 h-full">
+      <div className="mx-auto h-full px-3 sm:px-5 lg:px-6">
         <div className="flex justify-between items-center h-full">
           
           {/* Logo (Left Side - Desktop) */}
@@ -41,8 +43,8 @@ export default function Navbar() {
               <Image 
                 src="/main_logo.png" 
                 alt="GKIAS Logo" 
-                width={100} 
-                height={100} 
+                width={90} 
+                height={90} 
               />
             </Link>
           </div>
@@ -112,7 +114,7 @@ export default function Navbar() {
 
       {/* Mobile Menu Content (Slides open) - Dark background and white text */}
       {isOpen && (
-        <div className="sm:hidden absolute w-full bg-blue-800 shadow-lg border-t border-blue-700 pb-2">
+        <div className="sm:hidden absolute top-full left-0 mt-2 w-full rounded-2xl border border-white/15 bg-blue-900/95 pb-2 shadow-xl backdrop-blur-lg">
           <div className="px-2 pt-2 pb-3 space-y-1">
             {navLinks.map((link) => (
               <Link
