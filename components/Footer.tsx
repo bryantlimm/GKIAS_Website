@@ -13,6 +13,11 @@ const socialLinks = [
     href: 'https://www.youtube.com/@gkibungurbakaljemaatalamsu6315', 
     iconSrc: '/youtube.png', // Uses the image from public/
   },
+  { 
+    name: 'WhatsApp', 
+    href: 'https://wa.me/6281290593338', 
+    iconSrc: '/whatsapp.png', // Uses the image from public/
+  },
 ];
 
 export default function Footer() {

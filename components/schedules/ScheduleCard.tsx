@@ -11,12 +11,12 @@ interface Schedule {
   description?: string;
 }
 
-export default function ScheduleCard({ schedule, onClick }: { schedule: Schedule; onClick: () => void }) {
+export default function ScheduleCard({ schedule, onClick, horizontal = false }: { schedule: Schedule; onClick: () => void; horizontal?: boolean }) {
   return (
     <button
       type="button"
       onClick={onClick}
-      className="group relative w-full aspect-[4/5] rounded-2xl overflow-hidden text-left"
+      className={`group relative w-full rounded-2xl overflow-hidden text-left ${horizontal ? 'aspect-[5/4]' : 'aspect-[4/5]'}`}
     >
       <Image
         src={schedule.imageUrl || '/placeholder-hero.jpg'}
