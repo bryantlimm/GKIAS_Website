@@ -1,6 +1,7 @@
 // components/home/GerejaInduk.tsx
 import Image from 'next/image';
 import Link from "next/link";
+import RevealOnView from '@/components/RevealOnView';
 
 interface GerejaIndukProps {
   gerejaIndukTitle: string;
@@ -16,21 +17,25 @@ export default function GerejaInduk({ gerejaIndukTitle, gerejaIndukDescription, 
             <div className="overflow-hidden md:flex md:items-center">
           
               {/* Image (Left Side) */}
-              <div className="md:w-1/3 relative h-64 md:h-80">
-                <Image className='rounded-xlit '
-                  src={gerejaIndukImageUrl}
-                  alt={gerejaIndukTitle}
-                  layout="fill"
-                  objectFit="cover"
-                />
-              </div>
+              <RevealOnView className="md:w-1/3">
+                <div className="relative h-64 md:h-80">
+                  <Image className="rounded-xl"
+                    src={gerejaIndukImageUrl}
+                    alt={gerejaIndukTitle}
+                    layout="fill"
+                    objectFit="cover"
+                  />
+                </div>
+              </RevealOnView>
               
               {/* Content (Right Side) */}
-              <div className="md:w-2/3 p-8 md:p-12">
-                <h2 className="text-4xl font-extrabold text-blue-900 mb-3">{gerejaIndukTitle}</h2>
-                <p className="text-xl text-blue-600 font-medium mb-4">Gereja Induk Kami</p>
-                <p className="text-gray-700 leading-relaxed">{gerejaIndukDescription}</p>
-              </div>
+              <RevealOnView className="md:w-2/3">
+                <div className="p-8 md:p-12">
+                  <h2 className="text-4xl font-extrabold text-blue-900 mb-3">{gerejaIndukTitle}</h2>
+                  <p className="text-xl text-blue-600 font-medium mb-4">Gereja Induk Kami</p>
+                  <p className="text-gray-700 leading-relaxed">{gerejaIndukDescription}</p>
+                </div>
+              </RevealOnView>
             </div>
           </Link>
       </div>

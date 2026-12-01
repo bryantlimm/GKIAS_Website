@@ -2,6 +2,7 @@
 
 import Image from 'next/image';
 import { useState, useEffect } from 'react';
+import RevealOnView from '@/components/RevealOnView';
 
 interface NewsPageHeaderProps {
   heroImageUrls: string[];
@@ -35,13 +36,15 @@ export default function NewsPageHeader({ heroImageUrls, title = "Warta Jemaat & 
 
   {/* Content */}
   <div className="relative z-30 max-w-6xl mx-auto p-4 text-center">
-    <h1 className="text-4xl md:text-5xl font-extrabold leading-tight mb-4">
-          {title}
-        </h1>
-        <p className="text-xl md:text-2xl text-gray-100">
-          {subtitle}
-        </p>
-      </div>
+    <RevealOnView>
+      <h1 className="text-4xl md:text-5xl font-extrabold leading-tight mb-4">
+        {title}
+      </h1>
+      <p className="text-xl md:text-2xl text-gray-100">
+        {subtitle}
+      </p>
+    </RevealOnView>
+  </div>
       
       {/* Background Carousel Images */}
       {displayImages.map((url, index) => (

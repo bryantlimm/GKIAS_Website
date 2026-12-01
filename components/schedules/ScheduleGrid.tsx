@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import ScheduleCard from './ScheduleCard';
 import ScheduleModal from './ScheduleModal';
+import RevealOnView from '@/components/RevealOnView';
 
 interface Schedule {
   id: string;
@@ -27,7 +28,9 @@ export default function ScheduleGrid({
     <>
       <div className={`grid ${gridClass} gap-3 sm:gap-5`}>
         {schedules.map((s) => (
-          <ScheduleCard key={s.id} schedule={s} onClick={() => setSelected(s)} />
+          <RevealOnView key={s.id}>
+            <ScheduleCard schedule={s} onClick={() => setSelected(s)} />
+          </RevealOnView>
         ))}
       </div>
       <ScheduleModal schedule={selected} onClose={() => setSelected(null)} />

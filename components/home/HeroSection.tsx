@@ -2,7 +2,7 @@
 'use client'; // <-- Required for state and intervals
 
 import Image from 'next/image';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 
 interface Schedule {
   id: string;
@@ -17,8 +17,10 @@ interface HeroProps {
   schedules: Schedule[];
 }
 
-export default function HeroSection({ heroTitle, heroImageUrls, schedules }: HeroProps) {
+export default function HeroSection({ heroTitle, heroImageUrls }: HeroProps) {
   const [currentSlide, setCurrentSlide] = useState(0);
+  const [titleAnimationKey, setTitleAnimationKey] = useState(0);
+  const heroRef = useRef<HTMLElement>(null);
 
   // Auto-play interval
   useEffect(() => {
@@ -31,6 +33,24 @@ export default function HeroSection({ heroTitle, heroImageUrls, schedules }: Her
     return () => clearInterval(interval);
   }, [heroImageUrls]);
 
+  // Restart the title entrance animation whenever the hero re-enters the viewport
+  useEffect(() => {
+    const hero = heroRef.current;
+    if (!hero) return;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setTitleAnimationKey((previousKey) => previousKey + 1);
+        }
+      },
+      { threshold: 0.35 }
+    );
+
+    observer.observe(hero);
+    return () => observer.disconnect();
+  }, []);
+
   // Fallback in case no images exist
   const displayImages = Array.isArray(heroImageUrls) 
   ? heroImageUrls 
@@ -39,7 +59,7 @@ export default function HeroSection({ heroTitle, heroImageUrls, schedules }: Her
       : ['/placeholder-hero.jpg']);
 
   return (
-    <section className="relative h-[60vh] md:h-[87vh] flex items-center justify-center text-white overflow-hidden">
+    <section ref={heroRef} className="relative h-[60vh] md:h-[87vh] flex items-center justify-center text-white overflow-hidden">
       
       {/* Background Carousel Images */}
       {displayImages.map((url, index) => (
@@ -83,7 +103,7 @@ export default function HeroSection({ heroTitle, heroImageUrls, schedules }: Her
         
         {/* Title (Left Side) */}
         <div className="md:w-1/2 text-center md:text-left">
-          <h1 className="text-4xl md:text-6xl font-extrabold leading-tight shadow-text">
+          <h1 key={titleAnimationKey} className="hero-title-enter text-4xl md:text-6xl font-extrabold leading-tight shadow-text">
             {heroTitle}
           </h1>
         </div>

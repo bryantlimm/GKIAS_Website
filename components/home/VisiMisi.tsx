@@ -1,4 +1,6 @@
 // components/home/VisiMisi.tsx
+import RevealOnView from '@/components/RevealOnView';
+
 interface VisiMisiProps {
   visi: string;
   misi: string;
@@ -12,14 +14,18 @@ export default function VisiMisi({ visi, misi }: VisiMisiProps) {
           
           {/* Visi */}
           <div>
-            <h2 className="text-4xl font-extrabold text-blue-900 mb-4 border-l-4 border-blue-600 pl-4">Visi</h2>
-            <p className="text-lg text-gray-700 leading-relaxed">{visi}</p>
+            <RevealOnView>
+              <h2 className="text-4xl font-extrabold text-blue-900 mb-4 border-l-4 border-blue-600 pl-4">Visi</h2>
+              <p className="text-lg text-gray-700 leading-relaxed">{visi}</p>
+            </RevealOnView>
           </div>
 
           {/* Misi */}
           <div>
-            <h2 className="text-4xl font-extrabold text-blue-900 mb-4 border-l-4 border-blue-600 pl-4">Misi</h2>
-            <p className="text-lg text-gray-700 leading-relaxed">{misi}</p>
+            <RevealOnView>
+              <h2 className="text-4xl font-extrabold text-blue-900 mb-4 border-l-4 border-blue-600 pl-4">Misi</h2>
+              <p className="text-lg text-gray-700 leading-relaxed">{misi}</p>
+            </RevealOnView>
           </div>
         </div>
       </div>

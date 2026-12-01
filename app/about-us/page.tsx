@@ -2,6 +2,7 @@
 import { getHomePageSettings } from '@/lib/data';
 import NewsPageHeader from '@/app/news/NewsPageHeader';
 import Image from 'next/image';
+import RevealOnView from '@/components/RevealOnView';
 
 export default async function AboutUsPage() {
   const settings = await getHomePageSettings();
@@ -25,39 +26,41 @@ export default async function AboutUsPage() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
 
         {/* Visi Section */}
-        {/* <section className="bg-white p-8 rounded-xl mb-12"> */}
+        <RevealOnView>
           <h2 className="text-4xl font-extrabold text-blue-800 mb-6 flex items-center">
             Visi Kami
           </h2>
           <p className="text-xl text-gray-700 leading-relaxed mb-12">
             {settings.visi}
           </p>
-        {/* </section>
+        </RevealOnView>
 
-        Misi Section
-        <section className="bg-white p-8 rounded-xl mb-12"> */}
+        {/* Misi Section */}
+        <RevealOnView>
           <h2 className="text-4xl font-extrabold text-blue-800 mb-6 flex items-center">
             Misi Kami
           </h2>
           <p className="text-xl text-gray-700 leading-relaxed mb-12">
             {settings.misi}
           </p>
-        {/* </section>
+        </RevealOnView>
         
-        Gereja Induk Section */}
+        {/* Gereja Induk Section */}
         <section className="flex flex-col md:flex-row items-center gap-8">
-          <div className="md:w-1/3 relative h-64 w-full rounded-lg overflow-hidden">
-            <Image
-              src={settings.gerejaIndukImageUrl}
-              alt={settings.gerejaIndukTitle}
-              layout="fill"
-              objectFit="cover"
-            />
-          </div>
-          <div className="md:w-2/3">
+          <RevealOnView className="md:w-1/3 w-full">
+            <div className="relative h-64 w-full rounded-lg overflow-hidden">
+              <Image
+                src={settings.gerejaIndukImageUrl}
+                alt={settings.gerejaIndukTitle}
+                layout="fill"
+                objectFit="cover"
+              />
+            </div>
+          </RevealOnView>
+          <RevealOnView className="md:w-2/3">
             <h2 className="text-3xl font-bold text-blue-900 mb-4">{settings.gerejaIndukTitle}</h2>
             <p className="text-lg text-gray-700 leading-relaxed">{settings.gerejaIndukDescription}</p>
-          </div>
+          </RevealOnView>
         </section>
 
       </div>
