@@ -57,11 +57,11 @@ export default function BannerSection({ imageUrls = [], title = '', description 
               )}
             </div>
 
-            <div className="order-2 relative h-[220px] w-full overflow-hidden rounded-2xl bg-white sm:h-[320px] md:order-1 md:h-[420px]">
+            <div className="order-2 relative isolate h-[220px] w-full overflow-hidden rounded-[24px] bg-white ring-1 ring-black/5 sm:h-[320px] md:order-1 md:h-[420px]">
               {imageUrls.map((url, index) => (
                 <div
                   key={`${url}-${index}`}
-                  className={`absolute inset-0 transition-opacity duration-1000 ease-in-out ${
+                  className={`absolute inset-0 overflow-hidden rounded-[24px] transition-opacity duration-1000 ease-in-out ${
                     index === currentSlide ? 'opacity-100' : 'pointer-events-none opacity-0'
                   }`}
                 >
@@ -70,7 +70,7 @@ export default function BannerSection({ imageUrls = [], title = '', description 
                     alt={`Banner ${index + 1}`}
                     fill
                     sizes="(max-width: 768px) 100vw, 60vw"
-                    className="rounded-2xl object-contain"
+                    className="rounded-2xl object-cover"
                     priority={index === 0}
                   />
                 </div>
