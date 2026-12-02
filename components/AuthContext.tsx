@@ -48,9 +48,12 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   return (
     <AuthContext.Provider value={contextValue}>
       {loading ? (
-        // Simple loading screen while checking auth status
-        <div className="flex items-center justify-center min-h-screen">
-          <p className="text-xl text-blue-600">Wait a moment...</p>
+        <div className="flex min-h-screen flex-col items-center justify-center gap-6 bg-white">
+          <img
+            src="/gki_plain.png"
+            alt="GKI Alam Sutera"
+            className="h-12 w-auto animate-pulse"
+          />
         </div>
       ) : (
         children
