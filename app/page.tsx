@@ -72,6 +72,7 @@ export default async function Home() {
     <main>
       <HeroSection 
         heroTitle={settings.heroTitle} 
+        heroSubtitle={settings.heroSubtitle} 
         heroImageUrls={settings.heroImageUrls}
         schedules={schedules.slice(0, 3)} 
       />

@@ -9,6 +9,7 @@ import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 
 interface SettingsData {
   heroTitle: string;
+  heroSubtitle: string;
   heroImageUrls: string[];
   visi: string;
   misi: string;
@@ -19,6 +20,7 @@ interface SettingsData {
 
 const initialSettings: SettingsData = {
   heroTitle: '',
+  heroSubtitle: '',
   heroImageUrls: [],
   visi: '',
   misi: '',
@@ -296,6 +298,15 @@ export default function SettingsEditor() {
           name="heroTitle" type="text" value={settings.heroTitle}
           onChange={handleChange} required
           placeholder="Judul yang tampil di halaman utama..."
+          style={inputStyle} onFocus={onFocus} onBlur={onBlur}
+        />
+      </Field>
+
+      <Field label="Subjudul" optional>
+        <input
+          name="heroSubtitle" type="text" value={settings.heroSubtitle}
+          onChange={handleChange}
+          placeholder="Kalimat singkat di bawah judul..."
           style={inputStyle} onFocus={onFocus} onBlur={onBlur}
         />
       </Field>

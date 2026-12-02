@@ -13,11 +13,12 @@ interface Schedule {
 
 interface HeroProps {
   heroTitle: string;
+  heroSubtitle: string;
   heroImageUrls: string[];
   schedules: Schedule[];
 }
 
-export default function HeroSection({ heroTitle, heroImageUrls }: HeroProps) {
+export default function HeroSection({ heroTitle, heroSubtitle, heroImageUrls }: HeroProps) {
   const [currentSlide, setCurrentSlide] = useState(0);
   const [titleAnimationKey, setTitleAnimationKey] = useState(0);
   const heroRef = useRef<HTMLElement>(null);
@@ -136,11 +137,19 @@ export default function HeroSection({ heroTitle, heroImageUrls }: HeroProps) {
       {/* Content Container (z-index 20) */}
       <div className="relative z-20 max-w-6xl mx-auto p-4 flex flex-col md:flex-row items-center justify-between gap-8">
         
-        {/* Title (Left Side) */}
-        <div className="md:w-1/2 text-center md:text-left">
-          <h1 key={titleAnimationKey} className="hero-title-enter text-4xl md:text-6xl font-extrabold leading-tight shadow-text">
+        {/* Title + Subtitle (Left Side) */}
+        <div key={titleAnimationKey} className="md:w-1/2 text-center md:text-left">
+          <h1 className="hero-title-enter text-4xl md:text-6xl font-extrabold leading-tight shadow-text">
             {heroTitle}
           </h1>
+          {heroSubtitle && (
+            <p
+              className="hero-title-enter mt-2 text-xl md:text-3xl font-medium leading-snug text-white/90 shadow-text"
+              style={{ animationDelay: '0.2s', animationFillMode: 'both' }}
+            >
+              {heroSubtitle}
+            </p>
+          )}
         </div>
 
         {/* Services Schedule (Right Side) */}
