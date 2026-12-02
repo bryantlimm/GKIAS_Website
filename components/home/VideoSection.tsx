@@ -1,3 +1,4 @@
+// WE DONT USE THIS ANYMORE LOL
 // components/home/VideoSection.tsx
 'use client';
 

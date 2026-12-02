@@ -5,7 +5,7 @@ import VisiMisi from '@/components/home/VisiMisi';
 import GerejaInduk from '@/components/home/GerejaInduk';
 import JadwalKebaktian from '@/components/home/JadwalKebaktian';
 import PhotoSection from '@/components/home/PhotoSection'; // <-- Import the new component
-import VideoSection from '@/components/home/VideoSection';
+import BannerSection from '@/components/home/BannerSection';
 import { getHomePageSettings, getServiceSchedules, getLatestNews } from '@/lib/data';
 import { db } from '@/lib/firebase';
 import { doc, getDoc } from 'firebase/firestore'; 
@@ -22,26 +22,36 @@ export default async function Home() {
     getLatestNews(),
   ]);
 
-  // 2. Fetch the new Photo Section data
-  let photoData = { title: '', description: '', imageUrls: [] };
-  // Fetch Video Section
-  let videoData = { title: '', description: '', youtubeUrl: '' };
+  // 2. Fetch banner and photo section data
+  let bannerImageUrls: string[] = [];
+  let bannerTitle = '';
+  let bannerDescription = '';
+  let photoData: { title: string; description: string; imageUrls: string[] } = {
+    title: '',
+    description: '',
+    imageUrls: [],
+  };
 
   try {
-    const [photoDoc, videoDoc] = await Promise.all([
+    const [bannerDoc, photoDoc] = await Promise.all([
+      getDoc(doc(db, 'settings', 'bannerSection')),
       getDoc(doc(db, 'settings', 'photoSection')),
-      getDoc(doc(db, 'settings', 'youtubeSection'))
     ]);
     
+    if (bannerDoc.exists()) {
+      const bannerData = bannerDoc.data();
+      bannerImageUrls = Array.isArray(bannerData.imageUrls) ? bannerData.imageUrls : [];
+      bannerTitle = typeof bannerData.title === 'string' ? bannerData.title : '';
+      bannerDescription = typeof bannerData.description === 'string' ? bannerData.description : '';
+    }
     if (photoDoc.exists()) {
-      const photoRawData = photoDoc.data() as any;
+      const photoRawData = photoDoc.data() as { title?: string; description?: string; imageUrls?: string[] };
       photoData = {
         title: photoRawData.title || '',
         description: photoRawData.description || '',
         imageUrls: Array.isArray(photoRawData.imageUrls) ? photoRawData.imageUrls : []
       };
     }
-    if (videoDoc.exists()) videoData = videoDoc.data() as any;
   } catch (e) {
     console.error("Failed to fetch extra section data", e);
   }
@@ -66,13 +76,13 @@ export default async function Home() {
         schedules={schedules.slice(0, 3)} 
       />
 
-      {/* <RetreatBanner /> */}
+      <BannerSection 
+        imageUrls={bannerImageUrls} 
+        title={bannerTitle} 
+        description={bannerDescription} 
+      />
 
-      {/* <VideoSection 
-        title={videoData.title}
-        description={videoData.description}
-        youtubeUrl={videoData.youtubeUrl}
-      /> */}
+      {/* <RetreatBanner /> */}
 
       <NewsSection latestNews={latestNews} />
       

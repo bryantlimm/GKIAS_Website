@@ -8,9 +8,9 @@ import { doc, getDoc, updateDoc } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import SettingsEditor from './SettingsEditor';
 import SchedulesEditor from './SchedulesEditor';
+import BannerEditor from './BannerEditor';
 import NewsManager from './NewsManager';
 import PhotoSectionEditor from './PhotoSectionEditor';
-import VideoSectionEditor from './VideoSectionEditor';
 import VolunteerRequestsManager from './VolunteerRequestsManager';
 import AdminHomePage from './AdminHomePage';
 import AdminEventsPage from './AdminEventsPage';
@@ -124,20 +124,21 @@ const PeopleIcon = () => (
 // ─── Types ────────────────────────────────────────────────────────────────────
 
 type MainMenu = 'home' | 'halaman-utama' | 'warta' | 'ibadah' | 'volunteer' | 'events';
-type HalamanTab = 'settings' | 'video' | 'schedules' | 'gallery';
+type HalamanTab = 'settings' | 'banner' | 'schedules' | 'gallery';
 
 interface HalamanTabConfig {
   id: HalamanTab;
   label: string;
-  icon: React.ReactNode;
+  // icon: React.ReactNode;
   description: string;
 }
 
 const halamanTabs: HalamanTabConfig[] = [
-  { id: 'settings',  label: 'Pengaturan Halaman',   icon: <SettingsIcon />, description: 'Hero, visi misi, & gereja induk' },
-  { id: 'video',     label: 'Kelola Video YouTube', icon: <YoutubeIcon />,  description: 'Video ibadah & konten YouTube' },
-  { id: 'schedules', label: 'Jadwal Kebaktian',     icon: <CalendarIcon />, description: 'Atur jadwal & waktu kebaktian' },
-  { id: 'gallery',   label: 'Galeri Foto',          icon: <PhotoIcon />,    description: 'Upload & kelola foto galeri' },
+  { id: 'settings',  label: 'Pengaturan Halaman', description: 'Hero, visi misi, & gereja induk' },
+  { id: 'banner', label: 'Banner Utama', description: 'Kelola banner utama di halaman depan' },
+  // { id: 'video',     label: 'Kelola Video YouTube', icon: <YoutubeIcon />,  description: 'Video ibadah & konten YouTube' },
+  { id: 'schedules', label: 'Jadwal Kebaktian', description: 'Atur jadwal & waktu kebaktian' },
+  { id: 'gallery',   label: 'Galeri Foto', description: 'Upload & kelola foto galeri' },
 ];
 
 // ─── Main component ───────────────────────────────────────────────────────────
@@ -666,9 +667,9 @@ export default function AdminDashboardContent() {
                 {/* Content panel */}
                 <div className="admin-card">
                   {activeTab === 'settings'  && <SettingsEditor />}
-                  {activeTab === 'video'     && <VideoSectionEditor />}
                   {activeTab === 'schedules' && <SchedulesEditor />}
                   {activeTab === 'gallery'   && <PhotoSectionEditor />}
+                  {activeTab === 'banner'    && <BannerEditor />}
                 </div>
               </div>
             )}
