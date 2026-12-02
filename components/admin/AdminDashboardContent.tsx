@@ -215,12 +215,12 @@ export default function AdminDashboardContent() {
   };
 
   const mainNavItems: { id: MainMenu; label: string; icon: React.ReactNode }[] = [
-    { id: 'home',          label: 'Home',               icon: <HomeIcon /> },
+    { id: 'home',          label: 'Dashboard',               icon: <HomeIcon /> },
     { id: 'halaman-utama', label: 'Halaman Utama',      icon: <GridIcon /> },
     { id: 'warta',         label: 'Warta',              icon: <NewsIcon /> },
     { id: 'ibadah', label: 'Laporan Ibadah', icon: <CalendarEvIcon /> },
-    { id: 'volunteer',     label: 'Users Manager', icon: <PeopleIcon /> },
-    { id: 'events',        label: 'Events',              icon: <CalendarEvIcon /> },
+    // { id: 'volunteer',     label: 'Users Manager', icon: <PeopleIcon /> },
+    // { id: 'events',        label: 'Events',              icon: <CalendarEvIcon /> },
   ];
 
   return (
@@ -588,29 +588,29 @@ export default function AdminDashboardContent() {
             )}
 
             {/* ── LAPORAN IBADAH ── */}
-            {activeMenu === 'ibadah' && (
+            {/* {activeMenu === 'ibadah' && (
               <div className="admin-card">
                 <ServiceEventsManager />
               </div>
-            )}
+            )} */}
 
             {/* ── EVENTS ── */}
-            {activeMenu === 'events' && (
+            {/* {activeMenu === 'events' && (
               <AdminEventsPage />
-            )}
+            )} */}
 
             {/* ── VOLUNTEER ── */}
-            {activeMenu === 'volunteer' && (
+            {/* {activeMenu === 'volunteer' && (
               <>
-                {/* <div style={{ marginBottom: 20 }}>
+                <div style={{ marginBottom: 20 }}>
                   <h1 style={{ margin: 0, fontSize: 20, fontWeight: 800, color: '#1e293b' }}>Permintaan Pelayanan</h1>
                   <p style={{ margin: '4px 0 0', fontSize: 13, color: '#94a3b8' }}>Kelola permintaan pelayanan jemaat</p>
-                </div> */}
+                </div>
                 <div className="admin-card">
                   <VolunteerRequestsManager />
                 </div>
               </>
-            )}
+            )} */}
 
             {/* ── HALAMAN UTAMA ── */}
             {activeMenu === 'halaman-utama' && (

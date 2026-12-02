@@ -166,14 +166,28 @@ function RoleTag({ role }: { role: string }) {
 // ─── Line Chart ───────────────────────────────────────────────────────────────
 
 function LineChart({
-  data, width = 600, height = 220,
+  data, height = 280,
 }: {
   data: { date: string; value: number }[];
-  width?: number;
   height?: number;
 }) {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const [width, setWidth] = useState(1000);
+
+  useEffect(() => {
+    const container = containerRef.current;
+    if (!container) return;
+
+    const updateWidth = () => setWidth(Math.max(container.clientWidth, 320));
+    updateWidth();
+
+    const observer = new ResizeObserver(updateWidth);
+    observer.observe(container);
+    return () => observer.disconnect();
+  }, []);
+
   if (data.length === 0) return (
-    <div style={{ height, display: 'flex', alignItems: 'center', justifyContent: 'center', color: C.muted, fontSize: 13 }}>
+    <div ref={containerRef} style={{ width: '100%', height, display: 'flex', alignItems: 'center', justifyContent: 'center', color: C.muted, fontSize: 13 }}>
       Belum ada data
     </div>
   );
@@ -196,37 +210,39 @@ function LineChart({
   const xTicks = data.filter((_, i) => i % xTickEvery === 0 || i === data.length - 1);
 
   return (
-    <svg viewBox={`0 0 ${width} ${height}`} style={{ width: '100%', height: '100%', overflow: 'visible' }}>
-      <defs>
-        <linearGradient id="chartGrad" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor={C.primary} stopOpacity="0.18" />
-          <stop offset="100%" stopColor={C.primary} stopOpacity="0.01" />
-        </linearGradient>
-      </defs>
-      <g transform={`translate(${PAD.left},${PAD.top})`}>
-        {yTicks.map((t, i) => (
-          <g key={`ytick-${i}`}>
-            <line x1={0} y1={yScale(t)} x2={W} y2={yScale(t)} stroke={C.border} strokeWidth={1} strokeDasharray="4 4" />
-            <text x={-8} y={yScale(t) + 4} textAnchor="end" fontSize={10} fill={C.muted} fontFamily="Nunito, sans-serif">
-              {t.toLocaleString('id-ID')}
-            </text>
-          </g>
-        ))}
-        <polygon points={areaPoints} fill="url(#chartGrad)" />
-        <polyline points={points} fill="none" stroke={C.primary} strokeWidth={2.5} strokeLinejoin="round" strokeLinecap="round" />
-        {data.map((d, i) => (
-          <circle key={`dot-${i}`} cx={xScale(i)} cy={yScale(d.value)} r={3} fill={C.card} stroke={C.primary} strokeWidth={2} />
-        ))}
-        {xTicks.map((d) => {
-          const origI = data.indexOf(d);
-          return (
-            <text key={`xtick-${origI}`} x={xScale(origI)} y={H + 18} textAnchor="middle" fontSize={10} fill={C.muted} fontFamily="Nunito, sans-serif">
-              {d.date}
-            </text>
-          );
-        })}
-      </g>
-    </svg>
+    <div ref={containerRef} style={{ width: '100%', height, position: 'relative' }}>
+      <svg viewBox={`0 0 ${width} ${height}`} style={{ width: '100%', height: '100%', overflow: 'visible' }}>
+        <defs>
+          <linearGradient id="chartGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor={C.primary} stopOpacity="0.18" />
+            <stop offset="100%" stopColor={C.primary} stopOpacity="0.01" />
+          </linearGradient>
+        </defs>
+        <g transform={`translate(${PAD.left},${PAD.top})`}>
+          {yTicks.map((t, i) => (
+            <g key={`ytick-${i}`}>
+              <line x1={0} y1={yScale(t)} x2={W} y2={yScale(t)} stroke={C.border} strokeWidth={1} strokeDasharray="4 4" />
+              <text x={-8} y={yScale(t) + 4} textAnchor="end" fontSize={10} fill={C.muted} fontFamily="Nunito, sans-serif">
+                {t.toLocaleString('id-ID')}
+              </text>
+            </g>
+          ))}
+          <polygon points={areaPoints} fill="url(#chartGrad)" />
+          <polyline points={points} fill="none" stroke={C.primary} strokeWidth={2.5} strokeLinejoin="round" strokeLinecap="round" />
+          {data.map((d, i) => (
+            <circle key={`dot-${i}`} cx={xScale(i)} cy={yScale(d.value)} r={3} fill={C.card} stroke={C.primary} strokeWidth={2} />
+          ))}
+          {xTicks.map((d) => {
+            const origI = data.indexOf(d);
+            return (
+              <text key={`xtick-${origI}`} x={xScale(origI)} y={H + 18} textAnchor="middle" fontSize={10} fill={C.muted} fontFamily="Nunito, sans-serif">
+                {d.date}
+              </text>
+            );
+          })}
+        </g>
+      </svg>
+    </div>
   );
 }
 
@@ -1105,8 +1121,8 @@ export default function AdminHomePage() {
       </div>
 
       {/* ══ SECTION 2: CHART + UPCOMING ═══════════════════════════════════ */}
-      <div style={{ display: 'grid', gridTemplateColumns: '3fr 1fr', gap: 16, marginBottom: 32 }}>
-        <Card style={{ padding: '20px 20px 16px' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', width: '100%', gap: 16, marginBottom: 32 }}>
+        <Card style={{ width: '100%', boxSizing: 'border-box', padding: '20px 20px 16px' }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 }}>
             <div>
               <p style={{ margin: 0, fontSize: 14, fontWeight: 800, color: C.text }}>Kehadiran per Ibadah</p>
@@ -1114,75 +1130,11 @@ export default function AdminHomePage() {
             </div>
             <SelectPill value={chartService} options={serviceOptions} onChange={setChartService} />
           </div>
-          <div style={{ width: '100%', height: 220 }}>
+          <div style={{ width: '100%', height: 320 }}>
             <LineChart data={chartData} />
           </div>
         </Card>
 
-        <Card style={{ padding: 0, display: 'flex', flexDirection: 'column', overflow: 'hidden', height: 320 }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '16px 16px 12px', borderBottom: `1px solid ${C.border}` }}>
-            <div>
-              <p style={{ margin: 0, fontSize: 14, fontWeight: 800, color: C.text }}>Event Mendatang</p>
-              <p style={{ margin: '2px 0 0', fontSize: 11, color: C.muted }}>{upcomingEvents.length} event</p>
-            </div>
-          </div>
-          <div style={{ flex: 1, overflowY: 'auto', padding: '8px 12px 12px' }}>
-            {upcomingEvents.length === 0 ? (
-              <div style={{ padding: '32px 0', textAlign: 'center', color: C.muted, fontSize: 13 }}>
-                Tidak ada event mendatang.
-              </div>
-            ) : (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 7 }}>
-                {upcomingEvents.map(ev => {
-                  const isReg = ev.type === 'registrasi';
-                  const typeColor  = isReg ? C.success  : C.primary;
-                  const typeBg     = isReg ? C.successBg : C.primaryBg;
-                  const typeBorder = isReg ? C.successBorder : C.primaryBorder;
-                  const isPast = ev.date < new Date();
-                  return (
-                    <div key={ev.id} style={{ padding: '10px 12px', borderRadius: 9, border: `1.5px solid ${isPast ? C.warnBorder : typeBorder}`, background: isPast ? C.warnBg : '#fafbfc' }}>
-                      <div style={{ display: 'flex', alignItems: 'flex-start', gap: 8 }}>
-                        <div style={{ flexShrink: 0, width: 36, textAlign: 'center', background: isPast ? '#fff' : typeBg, borderRadius: 7, padding: '3px 4px', border: `1px solid ${isPast ? C.warnBorder : typeBorder}` }}>
-                          <p style={{ margin: 0, fontSize: 9, fontWeight: 700, color: isPast ? C.warn : typeColor, textTransform: 'uppercase', letterSpacing: '0.3px' }}>
-                            {ev.date.toLocaleDateString('id-ID', { month: 'short' })}
-                          </p>
-                          <p style={{ margin: 0, fontSize: 16, fontWeight: 800, color: isPast ? C.warn : typeColor, lineHeight: 1 }}>
-                            {ev.date.getDate()}
-                          </p>
-                        </div>
-                        <div style={{ flex: 1, minWidth: 0 }}>
-                          <div style={{ display: 'flex', alignItems: 'center', gap: 5, marginBottom: 2 }}>
-                            <span style={{ fontSize: 9, fontWeight: 800, letterSpacing: '0.4px', color: typeColor, background: typeBg, border: `1px solid ${typeBorder}`, borderRadius: 4, padding: '1px 5px', textTransform: 'uppercase', flexShrink: 0 }}>
-                              {isReg ? 'REGISTRASI' : 'IBADAH'}
-                            </span>
-                            {isPast && (
-                              <span style={{ fontSize: 9, fontWeight: 700, color: C.warn, background: C.warnBg, border: `1px solid ${C.warnBorder}`, borderRadius: 4, padding: '1px 5px' }}>
-                                BELUM SELESAI
-                              </span>
-                            )}
-                          </div>
-                          <p style={{ margin: 0, fontSize: 12, fontWeight: 700, color: C.text, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                            {ev.title}
-                          </p>
-                          {ev.subtitle && (
-                            <p style={{ margin: '1px 0 0', fontSize: 10, color: C.muted, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                              {ev.subtitle}
-                            </p>
-                          )}
-                        </div>
-                        {ev.badge && (
-                          <span style={{ flexShrink: 0, fontSize: 10, fontWeight: 700, color: ev.isFull ? C.error : C.success, background: ev.isFull ? C.errorBg : C.successBg, border: `1px solid ${ev.isFull ? C.errorBorder : C.successBorder}`, borderRadius: 5, padding: '2px 6px' }}>
-                            {ev.badge}
-                          </span>
-                        )}
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            )}
-          </div>
-        </Card>
       </div>
 
       {/* ══ SECTION 3: USERS ══════════════════════════════════════════════ */}
