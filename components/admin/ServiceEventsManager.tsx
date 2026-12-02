@@ -755,7 +755,7 @@ export default function ServiceEventsManager() {
         attendance_data: attendanceData,
         createdAt: Timestamp.now(),
         createdBy: user.uid,
-        createdByName: userName,
+        createdByName: userName || user.email || 'Tanpa Nama',
       });
       await fetchAll();
       resetForm();
@@ -851,6 +851,9 @@ export default function ServiceEventsManager() {
                   <p style={{ margin: '2px 0 0', fontSize: 11, color: '#4b5563' }}>
                     {ev.description ? `"${ev.description}" · ` : ''}{formatDateShort(ev.date)}
                   </p>
+                  <p style={{ margin: '2px 0 0', fontSize: 11, color: '#4b5563', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                    Dibuat oleh: <strong style={{ fontWeight: 700 }}>{ev.createdByName || 'Tidak diketahui'}</strong>
+                  </p>
                 </div>
 
                 {/* Stats */}
@@ -921,6 +924,10 @@ export default function ServiceEventsManager() {
           <div style={{ flex: 1 }}>
             <h2 style={{ margin: 0, fontSize: 17, fontWeight: 800, color: '#000000' }}>{ev.ministry}</h2>
             <p style={{ margin: '2px 0 0', fontSize: 12, color: '#4b5563' }}>{formatDate(ev.date)}</p>
+
+            <p style={{ margin: '2px 0 0', fontSize: 12, color: '#4b5563' }}>
+              Dibuat oleh: <strong style={{ fontWeight: 700 }}>{ev.createdByName || 'Tidak diketahui'}</strong>
+            </p>
           </div>
           <button
             onClick={() => handleDownloadPDF(ev)}
