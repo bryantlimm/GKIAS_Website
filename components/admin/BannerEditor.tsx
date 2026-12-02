@@ -100,6 +100,9 @@ export default function BannerEditor() {
         <p style={{ margin: '5px 0 0', fontSize: 13, color: '#94a3b8' }}>
           Foto akan ditampilkan sebagai carousel di bawah hero section.
         </p>
+        <p style={{ margin: '5px 0 0', fontSize: 13, color: '#94a3b8' }}>
+          Kalo ga ada foto section nya ilang jadi kl lagi ga ada event apa2 di kosongin aja yak thx
+        </p>
       </div>
 
       {message && (
