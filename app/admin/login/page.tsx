@@ -51,6 +51,9 @@ const AlertIcon = () => (
   </svg>
 );
 
+const ALLOWED_ROLES = ['admin', 'pelayan'];
+const canAccessDashboard = (role?: string) => !!role && ALLOWED_ROLES.includes(role);
+
 // ─── Main component ───────────────────────────────────────────────────────────
 
 export default function AdminLoginPage() {
@@ -79,12 +82,18 @@ export default function AdminLoginPage() {
         const userDoc = await getDoc(doc(db, 'users', user.uid));
         if (!isMounted) return; // Prevent updating state if component unmounted
 
-        if (userDoc.exists() && userDoc.data()?.role === 'admin') {
+        if (userDoc.exists() && canAccessDashboard(userDoc.data()?.role)) {
           router.push('/admin');
         } else {
           await signOut(auth);
-          if (isMounted) setError('Akun Anda tidak memiliki izin akses Admin.');
+          if (isMounted) setError('Akun Anda tidak memiliki izin akses.');
         }
+        // if (userDoc.exists() && userDoc.data()?.role === 'admin') {
+        //   router.push('/admin');
+        // } else {
+        //   await signOut(auth);
+        //   if (isMounted) setError('Akun Anda tidak memiliki izin akses Admin.');
+        // }
       } catch (err) {
         console.error('Admin check failed:', err);
         if (!isMounted) return;
@@ -113,12 +122,12 @@ export default function AdminLoginPage() {
       const uid = userCredential.user.uid;
       const userDoc = await getDoc(doc(db, 'users', uid));
 
-      if (userDoc.exists() && userDoc.data()?.role === 'admin') {
+      if (userDoc.exists() && canAccessDashboard(userDoc.data()?.role)) {
         router.push('/admin');
         // Note: We don't set isSubmitting(false) here so the button stays in a loading state during redirect
       } else {
         await signOut(auth);
-        setError('Akun Anda tidak memiliki izin akses Admin.');
+        setError('Akun Anda tidak memiliki izin akses.');
         setIsSubmitting(false);
         setIsManualLogin(false);
       }
@@ -197,7 +206,7 @@ export default function AdminLoginPage() {
             }}>
               <LockIcon />
             </div>
-            <h1 style={{ margin: 0, fontSize: 22, fontWeight: 800, color: '#1e293b' }}>Admin Login</h1>
+            <h1 style={{ margin: 0, fontSize: 22, fontWeight: 800, color: '#1e293b' }}>Login</h1>
             <p style={{ margin: '6px 0 0', fontSize: 13, color: '#94a3b8', fontWeight: 500 }}>
               GKI Bungur Bakal Jemaat Alam Sutera
             </p>

@@ -5,9 +5,11 @@ import { useState, useEffect, useMemo, useRef } from 'react';
 import { db } from '@/lib/firebase';
 import {
   collection, query, where, getDocs, onSnapshot,
-  deleteDoc, doc, Timestamp,
+  deleteDoc, doc, setDoc, Timestamp,
 } from 'firebase/firestore';
 import * as XLSX from 'xlsx';
+import { initializeApp, getApp, getApps, deleteApp } from 'firebase/app';
+import { getAuth, createUserWithEmailAndPassword } from 'firebase/auth';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -149,6 +151,7 @@ function RoleTag({ role }: { role: string }) {
   const map: Record<string, { label: string; color: string; bg: string; border: string }> = {
     admin:    { label: 'Admin',   color: C.error,   bg: C.errorBg,   border: C.errorBorder },
     volunteer:{ label: 'Pelayan', color: C.success,  bg: C.successBg, border: C.successBorder },
+    pelayan:  { label: 'Pelayan', color: C.success,  bg: C.successBg, border: C.successBorder },
     regular:  { label: 'Jemaat',  color: C.sub,      bg: '#f1f5f9',   border: C.border },
   };
   const s = map[role] ?? map.regular;
@@ -834,6 +837,12 @@ export default function AdminHomePage() {
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [showExportModal, setShowExportModal] = useState(false);
   const [showExportUsersModal, setShowExportUsersModal] = useState(false);
+  const [showCreateUserModal, setShowCreateUserModal] = useState(false);
+  const [createName, setCreateName] = useState('');
+  const [createEmail, setCreateEmail] = useState('');
+  const [createPassword, setCreatePassword] = useState('');
+  const [creatingUser, setCreatingUser] = useState(false);
+  const [createError, setCreateError] = useState('');
 
   const [offeringService, setOfferingService]   = useState('all');
   const [attendanceService, setAttendanceService] = useState('all');
@@ -1030,6 +1039,68 @@ export default function AdminHomePage() {
     }
   };
 
+  const handleCreatePelayan = async () => {
+    setCreateError('');
+    const name = createName.trim();
+    const email = createEmail.trim().toLowerCase();
+
+    if (!name || !email || !createPassword) {
+      setCreateError('Nama, email, dan password wajib diisi.');
+      return;
+    }
+    if (createPassword.length < 6) {
+      setCreateError('Password minimal 6 karakter.');
+      return;
+    }
+
+    setCreatingUser(true);
+    let secondaryApp;
+
+    try {
+      const primaryApp = getApps().length ? getApp() : null;
+      if (!primaryApp) throw new Error('Firebase app belum tersedia.');
+
+      secondaryApp = initializeApp(primaryApp.options, `pelayan-create-${Date.now()}`);
+      const secondaryAuth = getAuth(secondaryApp);
+      const credential = await createUserWithEmailAndPassword(secondaryAuth, email, createPassword);
+
+      await setDoc(doc(db, 'users', credential.user.uid), {
+        name,
+        email,
+        role: 'pelayan',
+        ministries: [],
+        createdAt: Timestamp.now(),
+      });
+
+      setUsers((current) => [{
+        id: credential.user.uid,
+        name,
+        email,
+        role: 'pelayan',
+        ministries: [],
+        createdAt: new Date(),
+      }, ...current].sort((a, b) => a.name.localeCompare(b.name, 'id')));
+
+      setCreateName('');
+      setCreateEmail('');
+      setCreatePassword('');
+      setShowCreateUserModal(false);
+    } catch (error: unknown) {
+      console.error(error);
+      const firebaseError = error as { code?: string };
+      if (firebaseError.code === 'auth/email-already-in-use') {
+        setCreateError('Email sudah digunakan oleh akun lain.');
+      } else if (firebaseError.code === 'auth/invalid-email') {
+        setCreateError('Format email tidak valid.');
+      } else {
+        setCreateError('Gagal membuat akun pelayan.');
+      }
+    } finally {
+      if (secondaryApp) await deleteApp(secondaryApp);
+      setCreatingUser(false);
+    }
+  };
+
   const fmtCurrency = (v?: number) => v === undefined ? '—' : `Rp ${v.toLocaleString('id-ID')}`;
   const fmtNumber = (v?: number) => v === undefined ? '—' : v.toLocaleString('id-ID');
   const fmtDate = (d: Date) => d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
@@ -1058,6 +1129,132 @@ export default function AdminHomePage() {
           onClose={() => setShowExportUsersModal(false)}
           users={filteredUsers}
         />
+      )}
+
+      {/* Create User Modal */}
+      {showCreateUserModal && (
+        <div style={{
+          position: 'fixed', inset: 0, zIndex: 1000,
+          background: 'rgba(15,23,42,0.45)',
+          display: 'flex', alignItems: 'center', justifyContent: 'center',
+          padding: 20,
+          backdropFilter: 'blur(2px)',
+        }}>
+          <div style={{
+            background: '#fff', borderRadius: 16,
+            border: `1.5px solid ${C.border}`,
+            boxShadow: '0 24px 64px rgba(0,0,0,0.16)',
+            width: '100%', maxWidth: 440,
+            padding: '24px',
+          }}>
+            {/* Header */}
+            <div style={{ marginBottom: 20 }}>
+              <h2 style={{ margin: 0, fontSize: 18, fontWeight: 700, color: C.text }}>Buat Akun Pelayan</h2>
+              <p style={{ margin: 0, fontSize: 12, color: C.muted }}>Isi informasi berikut untuk membuat akun baru.</p>
+            </div>
+
+            {/* Error message */}
+            {createError && (
+              <div style={{
+                padding: '10px', borderRadius: 8, marginBottom: 16,
+                background: C.errorBg, border: `1.5px solid ${C.errorBorder}`,
+              }}>
+                <p style={{ margin: 0, fontSize: 13, fontWeight: 600, color: C.error }}>{createError}</p>
+              </div>
+            )}
+
+            {/* Form */}
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: 12 }}>
+              <div>
+                <label style={{ display: 'block', marginBottom: 6, fontSize: 11, fontWeight: 700, color: C.muted, textTransform: 'uppercase', letterSpacing: '0.07em' }}>
+                  Nama Lengkap
+                </label>
+                <input
+                  type="text"
+                  value={createName}
+                  onChange={e => setCreateName(e.target.value)}
+                  style={{
+                    width: '100%', padding: '10px',
+                    border: `1.5px solid ${C.border}`, borderRadius: 8,
+                    fontSize: 14, color: C.text, background: '#fff',
+                    outline: 'none', fontFamily: 'inherit', boxSizing: 'border-box',
+                  }}
+                />
+              </div>
+              <div>
+                <label style={{ display: 'block', marginBottom: 6, fontSize: 11, fontWeight: 700, color: C.muted, textTransform: 'uppercase', letterSpacing: '0.07em' }}>
+                  Alamat Email
+                </label>
+                <input
+                  type="email"
+                  value={createEmail}
+                  onChange={e => setCreateEmail(e.target.value)}
+                  style={{
+                    width: '100%', padding: '10px',
+                    border: `1.5px solid ${C.border}`, borderRadius: 8,
+                    fontSize: 14, color: C.text, background: '#fff',
+                    outline: 'none', fontFamily: 'inherit', boxSizing: 'border-box',
+                  }}
+                />
+              </div>
+              <div>
+                <label style={{ display: 'block', marginBottom: 6, fontSize: 11, fontWeight: 700, color: C.muted, textTransform: 'uppercase', letterSpacing: '0.07em' }}>
+                  Kata Sandi
+                </label>
+                <input
+                  type="password"
+                  value={createPassword}
+                  onChange={e => setCreatePassword(e.target.value)}
+                  style={{
+                    width: '100%', padding: '10px',
+                    border: `1.5px solid ${C.border}`, borderRadius: 8,
+                    fontSize: 14, color: C.text, background: '#fff',
+                    outline: 'none', fontFamily: 'inherit', boxSizing: 'border-box',
+                  }}
+                />
+              </div>
+            </div>
+
+            {/* Actions */}
+            <div style={{ display: 'flex', gap: 10, marginTop: 24 }}>
+              <button
+                onClick={() => setShowCreateUserModal(false)}
+                style={{
+                  flex: 1, padding: '11px 0', borderRadius: 9, cursor: 'pointer',
+                  background: '#f1f5f9', border: `1.5px solid ${C.border}`,
+                  fontSize: 14, fontWeight: 700, color: C.sub, fontFamily: 'inherit',
+                }}
+              >
+                Batal
+              </button>
+              <button
+                onClick={handleCreatePelayan}
+                disabled={creatingUser}
+                style={{
+                  flex: 2, padding: '11px 0', borderRadius: 9,
+                  cursor: creatingUser ? 'not-allowed' : 'pointer',
+                  background: creatingUser ? C.muted : C.primary,
+                  border: 'none',
+                  fontSize: 14, fontWeight: 700, color: '#fff', fontFamily: 'inherit',
+                  display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 7,
+                  transition: 'background 0.15s',
+                }}
+              >
+                {creatingUser ? (
+                  <>
+                    <SpinnerIcon />
+                    Membuat...
+                  </>
+                ) : (
+                  <>
+                    <DownloadIcon />
+                    Buat Akun
+                  </>
+                )}
+              </button>
+            </div>
+          </div>
+        </div>
       )}
 
       {/* ══ SECTION 1: STAT CARDS ══════════════════════════════════════════ */}
@@ -1168,24 +1365,42 @@ export default function AdminHomePage() {
           </button>
         )}
       </div>
-      <div style={{ position: 'relative', marginBottom: 16, maxWidth: 400 }}>
-        <div style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', color: C.muted, pointerEvents: 'none' }}>
-          <SearchIcon />
+      <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 16, maxWidth: 440 }}>
+        <div style={{ position: 'relative', flex: 1 }}>
+          <div style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', color: C.muted, pointerEvents: 'none' }}>
+            <SearchIcon />
+          </div>
+          <input
+            type="text"
+            placeholder="Cari nama atau email..."
+            value={userSearch}
+            onChange={e => setUserSearch(e.target.value)}
+            style={{ width: '100%', padding: '10px 14px 10px 38px', border: `1.5px solid ${C.border}`, borderRadius: 8, fontSize: 14, color: C.text, background: C.card, outline: 'none', fontFamily: 'inherit', boxSizing: 'border-box', transition: 'border-color 0.2s' }}
+            onFocus={e => (e.target.style.borderColor = C.primary)}
+            onBlur={e => (e.target.style.borderColor = C.border)}
+          />
+          {userSearch && (
+            <button onClick={() => setUserSearch('')} style={{ position: 'absolute', right: 10, top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', cursor: 'pointer', color: C.muted, display: 'flex', alignItems: 'center', padding: 2 }}>
+              <XSmallIcon />
+            </button>
+          )}
         </div>
-        <input
-          type="text"
-          placeholder="Cari nama atau email..."
-          value={userSearch}
-          onChange={e => setUserSearch(e.target.value)}
-          style={{ width: '100%', padding: '10px 14px 10px 38px', border: `1.5px solid ${C.border}`, borderRadius: 8, fontSize: 14, color: C.text, background: C.card, outline: 'none', fontFamily: 'inherit', boxSizing: 'border-box', transition: 'border-color 0.2s' }}
-          onFocus={e => (e.target.style.borderColor = C.primary)}
-          onBlur={e => (e.target.style.borderColor = C.border)}
-        />
-        {userSearch && (
-          <button onClick={() => setUserSearch('')} style={{ position: 'absolute', right: 10, top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', cursor: 'pointer', color: C.muted, display: 'flex', alignItems: 'center', padding: 2 }}>
-            <XSmallIcon />
-          </button>
-        )}
+        <button
+          type="button"
+          onClick={() => {
+            setCreateError('');
+            setShowCreateUserModal(true);
+          }}
+          title="Buat akun pelayan"
+          style={{
+            width: 42, height: 42, flexShrink: 0,
+            borderRadius: 9, border: 'none', background: C.primary,
+            color: '#fff', fontSize: 24, lineHeight: 1,
+            display: 'flex', alignItems: 'center', justifyContent: 'center',
+            cursor: 'pointer', boxShadow: '0 4px 12px rgba(59,91,219,0.18)',
+          }}
+        >+
+        </button>
       </div>
 
       <p style={{ margin: '0 0 12px', fontSize: 13, color: C.muted }}>

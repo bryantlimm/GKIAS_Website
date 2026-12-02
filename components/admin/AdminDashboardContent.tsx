@@ -1,4 +1,5 @@
 // components/admin/AdminDashboardContent.tsx
+// i changed all 'volunteer' to 'pelayan' in the code, kek dah tengah jalan baru sadar maap
 'use client';
 
 import { useState, useEffect, useRef } from 'react';
@@ -20,7 +21,7 @@ import ServiceEventsManager from './ServiceEventsManager';
 interface UserData {
   name: string;
   email: string;
-  role: 'regular' | 'volunteer' | 'admin';
+  role: 'regular' | 'pelayan' | 'admin';
 }
 
 // ─── Icons ────────────────────────────────────────────────────────────────────
@@ -154,6 +155,7 @@ export default function AdminDashboardContent() {
   const [isEditingName, setIsEditingName] = useState(false);
   const [editedName, setEditedName] = useState('');
   const [isSaving, setIsSaving] = useState(false);
+  const [userDataLoaded, setUserDataLoaded] = useState(false);
 
   // Fetch user data from Firestore
   useEffect(() => {
@@ -166,13 +168,25 @@ export default function AdminDashboardContent() {
           const data = userSnap.data() as UserData;
           setUserData(data);
           setEditedName(data.name || '');
+          if (data.role === 'pelayan') {
+            setActiveMenu('ibadah');
+          }
         }
       } catch (error) {
         console.error('Error fetching user data:', error);
+      } finally {
+        setUserDataLoaded(true);
       }
     };
     fetchUserData();
   }, [user]);
+
+  useEffect(() => {
+    if (!userDataLoaded) return;
+    if (!userData || !['admin', 'pelayan'].includes(userData.role)) {
+      router.replace('/admin/login');
+    }
+  }, [userDataLoaded, userData, router]);
 
   // Close profile popup when clicking outside
   useEffect(() => {
@@ -212,14 +226,27 @@ export default function AdminDashboardContent() {
     setMobileMenuOpen(false);
   };
 
-  const mainNavItems: { id: MainMenu; label: string; icon: React.ReactNode }[] = [
+  const isPelayan = userData?.role === 'pelayan';
+
+  const mainNavItems: { id: MainMenu; label: string; icon: React.ReactNode }[] = isPelayan
+    ? [{ id: 'ibadah', label: 'Laporan Ibadah', icon: <CalendarEvIcon /> }]
+    : [
     { id: 'home',          label: 'Dashboard',               icon: <HomeIcon /> },
     { id: 'halaman-utama', label: 'Halaman Utama',      icon: <GridIcon /> },
     { id: 'warta',         label: 'Warta',              icon: <NewsIcon /> },
     { id: 'ibadah', label: 'Laporan Ibadah', icon: <CalendarEvIcon /> },
-    // { id: 'volunteer',     label: 'Users Manager', icon: <PeopleIcon /> },
-    // { id: 'events',        label: 'Events',              icon: <CalendarEvIcon /> },
-  ];
+    ];
+
+    if (!userDataLoaded || !userData) {
+      return (
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100vh', background: '#f0f4f8', color: '#64748b', fontFamily: 'Nunito, sans-serif' }}>
+          Memuat...
+        </div>
+      );
+    }
+
+    // Hard lock: pelayan can only ever see the Laporan Ibadah view
+    const currentMenu: MainMenu = isPelayan ? 'ibadah' : activeMenu;
 
   return (
     <>
@@ -325,7 +352,7 @@ export default function AdminDashboardContent() {
           <nav style={{ flex: 1, padding: '14px 10px', overflowY: 'auto' }}>
             <p style={{ fontSize: 10, fontWeight: 700, color: '#cbd5e1', textTransform: 'uppercase', letterSpacing: '0.1em', padding: '0 8px 8px', margin: 0 }}>Menu</p>
             {mainNavItems.map(item => {
-              const isActive = activeMenu === item.id;
+              const isActive = currentMenu === item.id;
               return (
                 <button
                   key={item.id}
@@ -449,10 +476,10 @@ export default function AdminDashboardContent() {
                         borderRadius: 6,
                         fontSize: 12,
                         fontWeight: 600,
-                        background: userData.role === 'admin' ? '#fed7aa' : userData.role === 'volunteer' ? '#bfdbfe' : '#e2e8f0',
-                        color: userData.role === 'admin' ? '#92400e' : userData.role === 'volunteer' ? '#1e40af' : '#334155',
+                        background: userData.role === 'admin' ? '#fed7aa' : (userData.role === 'pelayan') ? '#bfdbfe' : '#e2e8f0',
+                        color: userData.role === 'admin' ? '#92400e' : (userData.role === 'pelayan') ? '#1e40af' : '#334155',
                       }}>
-                        {userData.role === 'admin' ? 'Admin' : userData.role === 'volunteer' ? 'Volunteer' : 'Regular'}
+                        {userData.role === 'admin' ? 'Admin' : (userData.role === 'pelayan') ? 'Pelayan' : 'Regular'}
                       </span>
                     </div>
 
@@ -568,12 +595,12 @@ export default function AdminDashboardContent() {
           <div className="admin-page-content">
 
             {/* ── HOME ── */}
-            {activeMenu === 'home' && (
+            {currentMenu === 'home' && (
               <AdminHomePage />
             )}
 
             {/* ── WARTA ── */}
-            {activeMenu === 'warta' && (
+            {currentMenu === 'warta' && (
               <>
                 {/* <div style={{ marginBottom: 20 }}>
                   <h1 style={{ margin: 0, fontSize: 20, fontWeight: 800, color: '#1e293b' }}>Warta Jemaat & Berita</h1>
@@ -586,19 +613,19 @@ export default function AdminDashboardContent() {
             )}
 
             {/* ── LAPORAN IBADAH ── */}
-            {activeMenu === 'ibadah' && (
+            {currentMenu === 'ibadah' && (
               <div className="admin-card">
                 <ServiceEventsManager />
               </div>
             )}
 
             {/* ── EVENTS ── */}
-            {/* {activeMenu === 'events' && (
+            {/* {currentMenu === 'events' && (
               <AdminEventsPage />
             )} */}
 
             {/* ── VOLUNTEER ── */}
-            {/* {activeMenu === 'volunteer' && (
+            {/* {currentMenu === 'pelayan' && (
               <>
                 <div style={{ marginBottom: 20 }}>
                   <h1 style={{ margin: 0, fontSize: 20, fontWeight: 800, color: '#1e293b' }}>Permintaan Pelayanan</h1>
@@ -611,7 +638,7 @@ export default function AdminDashboardContent() {
             )} */}
 
             {/* ── HALAMAN UTAMA ── */}
-            {activeMenu === 'halaman-utama' && (
+            {currentMenu === 'halaman-utama' && (
               <div>
                 {/* <div style={{ marginBottom: 16 }}>
                   <h1 style={{ margin: 0, fontSize: 20, fontWeight: 800, color: '#1e293b' }}>Halaman Utama</h1>
@@ -710,7 +737,7 @@ export default function AdminDashboardContent() {
           <nav style={{ flex: 1, padding: '12px 10px', overflowY: 'auto' }}>
             <p style={{ fontSize: 10, fontWeight: 700, color: '#cbd5e1', textTransform: 'uppercase', letterSpacing: '0.1em', padding: '0 8px 8px', margin: 0 }}>Menu</p>
             {mainNavItems.map(item => {
-              const isActive = activeMenu === item.id;
+              const isActive = currentMenu === item.id;
               return (
                 <button
                   key={item.id}

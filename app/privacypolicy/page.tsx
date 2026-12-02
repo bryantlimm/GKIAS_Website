@@ -47,7 +47,7 @@ export default function PrivacyPolicy() {
           content: 'When you use our app, we collect personal information that you voluntarily provide to us when you register for an account, request a volunteer role, or register for events. This includes:',
           subsections: [
             { label: 'Account Data:', text: 'Name, email address, and password.' },
-            { label: 'Profile Data:', text: 'Your assigned roles (e.g., Jemaat, Volunteer, Admin) and ministry preferences.' },
+            { label: 'Profile Data:', text: 'Your assigned roles (e.g., Jemaat, Admin) and ministry preferences.' },
             { label: 'Activity Data:', text: 'Volunteer service assignments, acceptance/rejection statuses, attendance counts, and offering inputs submitted during services.' },
             { label: 'Device Data:', text: 'We may collect device tokens specifically to send you push notifications regarding your schedules and church bulletins.' }
           ]

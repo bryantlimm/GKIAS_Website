@@ -1,4 +1,5 @@
 // components/admin/AdminEventsPage.tsx
+// this page is no longer in use but dont delete cuz maybe we'll use it again lol
 'use client';
 
 import { useState, useEffect, useMemo, useRef } from 'react';
