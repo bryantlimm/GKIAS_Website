@@ -239,8 +239,12 @@ export default function AdminDashboardContent() {
 
     if (!userDataLoaded || !userData) {
       return (
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100vh', background: '#f0f4f8', color: '#64748b', fontFamily: 'Nunito, sans-serif' }}>
-          Memuat...
+        <div className="flex min-h-screen flex-col items-center justify-center gap-6 bg-white">
+          <img
+            src="/gki_plain.png"
+            alt="GKI Alam Sutera"
+            className="h-12 w-auto animate-pulse"
+          />
         </div>
       );
     }

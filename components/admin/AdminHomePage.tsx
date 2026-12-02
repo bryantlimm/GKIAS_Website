@@ -1106,8 +1106,15 @@ export default function AdminHomePage() {
   const fmtDate = (d: Date) => d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
 
   if (loading) return (
-    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '40vh', color: C.muted, fontFamily: 'Nunito, sans-serif' }}>
-      Memuat data...
+    <div className="flex min-h-screen flex-col items-center justify-center gap-2 bg-white">
+      <img
+        src="/gki_plain.png"
+        alt="GKI Alam Sutera"
+        className="h-8 w-auto animate-pulse"
+      />
+      <p style={{ margin: 0, color: '#1383b3', fontFamily: 'Nunito, sans-serif', fontSize: 14, fontWeight: 600 }}>
+        Memuat data...
+      </p>
     </div>
   );
 

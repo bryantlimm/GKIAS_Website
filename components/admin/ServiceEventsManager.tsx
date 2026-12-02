@@ -807,7 +807,16 @@ export default function ServiceEventsManager() {
         </div>
 
         {loading ? (
-          <div style={{ textAlign: 'center', padding: 40, color: '#4b5563' }}>Memuat data...</div>
+          <div className="flex min-h-screen flex-col items-center justify-center gap-2 bg-white">
+            <img
+              src="/gki_plain.png"
+              alt="GKI Alam Sutera"
+              className="h-8 w-auto animate-pulse"
+            />
+            <p style={{ margin: 0, color: '#1383b3', fontFamily: 'Nunito, sans-serif', fontSize: 14, fontWeight: 600 }}>
+              Memuat data...
+            </p>
+          </div>
         ) : events.length === 0 ? (
           <div style={{ textAlign: 'center', padding: 48, color: '#4b5563' }}>
             <p style={{ margin: 0, fontWeight: 600 }}>Belum ada laporan ibadah</p>
