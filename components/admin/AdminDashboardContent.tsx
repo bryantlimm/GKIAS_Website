@@ -11,9 +11,7 @@ import SchedulesEditor from './SchedulesEditor';
 import BannerEditor from './BannerEditor';
 import NewsManager from './NewsManager';
 import PhotoSectionEditor from './PhotoSectionEditor';
-import VolunteerRequestsManager from './VolunteerRequestsManager';
 import AdminHomePage from './AdminHomePage';
-import AdminEventsPage from './AdminEventsPage';
 
 import ServiceEventsManager from './ServiceEventsManager';
 
@@ -588,11 +586,11 @@ export default function AdminDashboardContent() {
             )}
 
             {/* ── LAPORAN IBADAH ── */}
-            {/* {activeMenu === 'ibadah' && (
+            {activeMenu === 'ibadah' && (
               <div className="admin-card">
                 <ServiceEventsManager />
               </div>
-            )} */}
+            )}
 
             {/* ── EVENTS ── */}
             {/* {activeMenu === 'events' && (
