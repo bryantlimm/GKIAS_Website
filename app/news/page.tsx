@@ -2,52 +2,9 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import NewsPageHeader from '@/app/news/NewsPageHeader';
-import { db } from '@/lib/firebase';
-import { collection, getDocs, query, orderBy, Timestamp } from 'firebase/firestore';
-import { getHomePageSettings } from '@/lib/data';
+import { getAllNews, getHomePageSettings } from '@/lib/data';
 
 export const dynamic = 'force-dynamic';
-
-// Define the structure of a News Item
-interface NewsItem {
-  id: string;
-  title: string;
-  date: string; // Formatted date string
-  imageUrl: string;
-}
-
-// Function to fetch ALL news items, ordered by date
-async function getAllNews(): Promise<NewsItem[]> {
-  try {
-    const newsCollection = collection(db, "news");
-    // Query for all documents, ordered by date descending
-    const q = query(newsCollection, orderBy("date", "desc"));
-
-    const querySnapshot = await getDocs(q);
-    
-    const news = querySnapshot.docs.map(doc => {
-      const data = doc.data();
-      
-      // Convert Firestore Timestamp to a simple, serializable date string
-      const formattedDate = 
-        data.date instanceof Timestamp
-          ? data.date.toDate().toLocaleDateString('id-ID', { year: 'numeric', month: 'long', day: 'numeric' })
-          : data.date;
-
-      return {
-        id: doc.id as string,
-        title: data.title as string,
-        imageUrl: data.imageUrl as string,
-        date: formattedDate,
-      };
-    });
-    return news;
-  } catch (error) {
-    console.error("Error fetching all news:", error);
-    return [];
-  }
-}
-
 
 export default async function NewsListingPage() {
   const [allNews, settings] = await Promise.all([
