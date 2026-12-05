@@ -1,7 +1,8 @@
 'use client';
 
 import { useState } from 'react';
-import { ApiRequestError, apiRequest } from '@/lib/apiClient';
+import { collection, addDoc, Timestamp } from 'firebase/firestore';
+import { db } from '@/lib/firebase';
 import Link from 'next/link';
 
 export default function RequestDeletionPage() {
@@ -28,9 +29,11 @@ export default function RequestDeletionPage() {
     setError('');
 
     try {
-      await apiRequest('/deletion-requests', {
-        method: 'POST',
-        body: { email: email.trim(), reason: reason.trim() },
+      await addDoc(collection(db, 'deletion_requests'), {
+        email: email.trim(),
+        reason: reason.trim(),
+        status: 'pending',
+        createdAt: Timestamp.now(),
       });
       
       setEmail('');
@@ -42,11 +45,7 @@ export default function RequestDeletionPage() {
       }, 5000);
     } catch (err) {
       console.error('Error submitting deletion request:', err);
-      if (err instanceof ApiRequestError && err.status === 429) {
-        setError('Terlalu banyak permintaan. Silakan coba lagi nanti.');
-      } else {
-        setError('Gagal mengirim permintaan. Silakan coba lagi.');
-      }
+      setError('Gagal mengirim permintaan. Silakan coba lagi.');
     } finally {
       setLoading(false);
     }
