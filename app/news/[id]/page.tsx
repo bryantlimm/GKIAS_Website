@@ -1,49 +1,12 @@
 // app/news/[id]/page.tsx
-import { db } from '@/lib/firebase';
-import { doc, getDoc, Timestamp } from 'firebase/firestore';
 import Image from 'next/image';
 import Link from 'next/link';
+import { getNewsItem } from '@/lib/data';
 
 export const dynamic = 'force-dynamic';
 
-interface NewsDetail {
-  id: string;
-  title: string;
-  date: string;
-  imageUrl: string;
-  body: string;
-  pdfUrl?: string; 
-}
-
 interface NewsDetailPageProps {
   params: Promise<{ id: string }>;
-}
-
-async function getNewsItem(id: string): Promise<NewsDetail | null> {
-  try {
-    const docRef = doc(db, "news", id);
-    const docSnap = await getDoc(docRef);
-
-    if (docSnap.exists()) {
-        const data = docSnap.data();
-        const formattedDate = data.date instanceof Timestamp
-          ? data.date.toDate().toLocaleDateString('id-ID', { year: 'numeric', month: 'long', day: 'numeric' })
-          : data.date;
-
-      return {
-        id: docSnap.id,
-        title: data.title as string,
-        imageUrl: data.imageUrl as string,
-        date: formattedDate,
-        body: data.body || "",
-        pdfUrl: data.pdfUrl || "" 
-      };
-    } else {
-        return null;
-    }
-  } catch (error) {
-    return null;
-  }
 }
 
 export default async function NewsDetailPage(props: NewsDetailPageProps) {

@@ -5,8 +5,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { useAuth } from '@/components/AuthContext';
 import { useRouter } from 'next/navigation';
-import { doc, getDoc, updateDoc } from 'firebase/firestore';
-import { db } from '@/lib/firebase';
+import { apiRequest } from '@/lib/apiClient';
 import SettingsEditor from './SettingsEditor';
 import SchedulesEditor from './SchedulesEditor';
 import BannerEditor from './BannerEditor';
@@ -157,20 +156,16 @@ export default function AdminDashboardContent() {
   const [isSaving, setIsSaving] = useState(false);
   const [userDataLoaded, setUserDataLoaded] = useState(false);
 
-  // Fetch user data from Firestore
+  // Fetch the logged-in user's profile (name + role) from the API
   useEffect(() => {
     if (!user) return;
     const fetchUserData = async () => {
       try {
-        const userRef = doc(db, 'users', user.uid);
-        const userSnap = await getDoc(userRef);
-        if (userSnap.exists()) {
-          const data = userSnap.data() as UserData;
-          setUserData(data);
-          setEditedName(data.name || '');
-          if (data.role === 'pelayan') {
-            setActiveMenu('ibadah');
-          }
+        const data = await apiRequest<UserData>('/me', { authenticated: true });
+        setUserData(data);
+        setEditedName(data.name || '');
+        if (data.role === 'pelayan') {
+          setActiveMenu('ibadah');
         }
       } catch (error) {
         console.error('Error fetching user data:', error);
@@ -205,9 +200,12 @@ export default function AdminDashboardContent() {
     if (!user || !editedName.trim()) return;
     setIsSaving(true);
     try {
-      const userRef = doc(db, 'users', user.uid);
-      await updateDoc(userRef, { name: editedName.trim() });
-      setUserData(prev => prev ? { ...prev, name: editedName.trim() } : null);
+      const updated = await apiRequest<UserData>('/me', {
+        method: 'PATCH',
+        body: { name: editedName.trim() },
+        authenticated: true,
+      });
+      setUserData(prev => prev ? { ...prev, name: updated.name } : null);
       setIsEditingName(false);
     } catch (error) {
       console.error('Error updating name:', error);
