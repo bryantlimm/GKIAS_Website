@@ -3,9 +3,9 @@
 import { useState, FormEvent, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { signInWithEmailAndPassword, signOut } from 'firebase/auth';
-import { doc, getDoc } from 'firebase/firestore';
-import { auth, db } from '@/lib/firebase';
+import { auth } from '@/lib/firebase';
 import { useAuth } from '@/components/AuthContext';
+import { ApiRequestError, apiRequest } from '@/lib/apiClient';
 
 // ─── Icons ────────────────────────────────────────────────────────────────────
 
@@ -54,6 +54,18 @@ const AlertIcon = () => (
 const ALLOWED_ROLES = ['admin', 'pelayan'];
 const canAccessDashboard = (role?: string) => !!role && ALLOWED_ROLES.includes(role);
 
+// The logged-in user's role according to the API, or undefined if they have no profile.
+// (Other failures, such as no network, are thrown so the caller can show an error.)
+async function fetchRole(): Promise<string | undefined> {
+  try {
+    const me = await apiRequest<{ role: string }>('/me', { authenticated: true });
+    return me.role;
+  } catch (err) {
+    if (err instanceof ApiRequestError && (err.status === 403 || err.status === 404)) return undefined;
+    throw err;
+  }
+}
+
 // ─── Main component ───────────────────────────────────────────────────────────
 
 export default function AdminLoginPage() {
@@ -79,10 +91,10 @@ export default function AdminLoginPage() {
       if (loading || !user || isManualLogin) return;
 
       try {
-        const userDoc = await getDoc(doc(db, 'users', user.uid));
+        const role = await fetchRole();
         if (!isMounted) return; // Prevent updating state if component unmounted
 
-        if (userDoc.exists() && canAccessDashboard(userDoc.data()?.role)) {
+        if (canAccessDashboard(role)) {
           router.push('/admin');
         } else {
           await signOut(auth);
@@ -118,11 +130,10 @@ export default function AdminLoginPage() {
     setIsManualLogin(true);
 
     try {
-      const userCredential = await signInWithEmailAndPassword(auth, email, password);
-      const uid = userCredential.user.uid;
-      const userDoc = await getDoc(doc(db, 'users', uid));
+      await signInWithEmailAndPassword(auth, email, password);
+      const role = await fetchRole(); // signed in; now ask the API what this account may do
 
-      if (userDoc.exists() && canAccessDashboard(userDoc.data()?.role)) {
+      if (canAccessDashboard(role)) {
         router.push('/admin');
         // Note: We don't set isSubmitting(false) here so the button stays in a loading state during redirect
       } else {
